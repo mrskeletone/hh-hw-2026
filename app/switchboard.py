@@ -33,14 +33,14 @@ class Switchboard:
         Например: "1001,Иван Петров,+71234567890,1085,Адам Яковлев,+71255556666"
         '''
         sarr=raw_call.split(",")
-        if(len(sarr)!=6):
-            raise ValueError(f'Недостаточно данных для создание звонка!{len(sarr)} в {raw_call}')
-        caller_id,caller_name,caller_phone,reciever_id,reciever_name,reciever_phone=sarr
+        if len(sarr)!=6:
+            raise ValueError(f'Ошибочное количество данных для создание звонка, нужно 6 значений!{len(sarr)} в {raw_call}')
+        caller_id,caller_name,caller_phone,receiver_id,receiver_name,receiver_phone=sarr
         caller=self._create_user(caller_id,caller_name,caller_phone)
-        reciever=self._create_user(reciever_id,reciever_name,reciever_phone)
-        activeCall=ActiveCall(caller,reciever)
-        self._active_calls.append(activeCall)
-        return activeCall
+        receiver=self._create_user(receiver_id,receiver_name,receiver_phone)
+        active_call=ActiveCall(caller,receiver)
+        self._active_calls.append(active_call)
+        return active_call
 
     def get_active_calls_count(self) -> int:
         return len(self._active_calls)
@@ -48,14 +48,33 @@ class Switchboard:
     def get_cross_border_calls_count(self) -> int:
         return sum(1 for x in self._active_calls if x.is_cross_border)
 
-    def _create_user(self,id,name,phone)->User:
+    def _create_user(self,user_id:str,name:str,phone:str)->User:
+        self._check_phone(phone)
         try:
-            uid=int(id)
+            uid=int(user_id)
         except:
-            raise ValueError(f'Неправильный тип id: {id}')
-        if(phone.startswith(LOCAL_PHONE_PREFIX)):
-           return LocalUser(id=int(id),fullname=name,phone=phone)
+            raise ValueError(f'Неправильный тип id: {user_id}')
+        name=name.strip()
+        name=' '.join(name.split())
+        self._check_name(name)
+        if phone.startswith(LOCAL_PHONE_PREFIX):
+           return LocalUser(id=uid,fullname=name,phone=phone)
         else:
-           return ForeignUser(id=int(id),fullname=name,phone=phone)
+           return ForeignUser(id=uid,fullname=name,phone=phone)
+
+    def _check_phone(self,phone:str)->None:
+        if not phone.startswith("+"):
+            raise ValueError(f'Телефон должен начинаться с +: {phone}')
+        if not phone[1:].isdigit():
+            raise ValueError(f'Неправильный номер телефона, номер должен содержать только цифры: {phone}')
+           
+    def _check_name(self,name:str)->None:
+        if not name :
+            raise ValueError("ФИО не может быть пустым!")
+        if not len(name.split()) in (2,3):
+            raise ValueError(f'Неправильно ФИО, допустимо ФИ или ФИО: {name}')
+        if not all(ch.isalpha() or ch.isspace() for ch in name):
+            raise ValueError(f'Неправильно ФИО, должно состоять только из буквы: {name}')
+        
 
     
