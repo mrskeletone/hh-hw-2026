@@ -24,7 +24,8 @@ class ActiveCall:
 class Switchboard:
     def __init__(self) -> None:
         self._active_calls: list[ActiveCall] = []
-
+        self._count_cross_border_calls:int=0
+    
     def register_call(self, raw_call: str) -> ActiveCall:
         '''
         Метод должен принимать только 1 строку и возвращать класс ActiveCall.
@@ -40,13 +41,15 @@ class Switchboard:
         receiver=self._create_user(receiver_id,receiver_name,receiver_phone)
         active_call=ActiveCall(caller,receiver)
         self._active_calls.append(active_call)
+        if active_call.is_cross_border:
+            self._count_cross_border_calls+=1
         return active_call
 
     def get_active_calls_count(self) -> int:
         return len(self._active_calls)
 
     def get_cross_border_calls_count(self) -> int:
-        return sum(1 for x in self._active_calls if x.is_cross_border)
+        return self._count_cross_border_calls
 
     def _create_user(self,user_id:str,name:str,phone:str)->User:
         self._check_phone(phone)
