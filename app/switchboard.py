@@ -78,6 +78,3 @@ class Switchboard:
             raise ValueError(f'Неправильно ФИО, допустимо ФИ или ФИО: {name}')
         if not all(ch.isalpha() or ch.isspace() for ch in name):
             raise ValueError(f'Неправильно ФИО, должно состоять только из буквы: {name}')
-        
-
-    
